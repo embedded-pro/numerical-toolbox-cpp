@@ -8,8 +8,8 @@ the booklet stays in sync with the library automatically:
      (each `[Name](doc/<domain>/README.md)` link, in order).
   2. Algorithm order within a category comes from that category's
      `doc/<domain>/README.md` table (each `[Title](File.md)` link, in order).
-  3. Any doc/**/*.md not reached by the tables (excluding README.md, TEMPLATE.md
-     and .backup/) is grouped by top-level domain and appended as its own chapter,
+  3. Any doc/**/*.md not reached by the tables (excluding README.md, TEMPLATE.md,
+     design/ and .backup/) is grouped by top-level domain and appended as its own chapter,
      with a warning — so a new doc is never silently dropped.
 
 Each algorithm's "References & Further Reading" section is extracted, deduplicated
@@ -41,7 +41,7 @@ BOOKLET_ASSETS = ROOT / "scripts" / "booklet"
 BUILD_DIR = ROOT / "build" / "booklet"
 
 SKIP_NAMES = {"README.md", "TEMPLATE.md"}
-SKIP_DIRS = {".backup"}
+SKIP_DIRS = {".backup", "design"}
 
 REFERENCES_HEADING = "References & Further Reading"
 OUTPUT_STEM = "NumericalToolbox"
@@ -99,7 +99,7 @@ def all_docs() -> list[pathlib.Path]:
         p
         for p in DOC_ROOT.rglob("*.md")
         if p.name not in SKIP_NAMES
-        and not any(part in SKIP_DIRS for part in p.parts)
+        and not any(part in SKIP_DIRS for part in p.relative_to(DOC_ROOT).parts)
     )
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate that algorithm documentation files follow the project template.
 
-Checks every .md file under doc/ (excluding README.md, TEMPLATE.md, and backups)
+Checks every .md file under doc/ (excluding README.md, TEMPLATE.md, design/ and backups)
 for the required section headings defined in the template.
 
 Exit codes:
@@ -26,7 +26,7 @@ REQUIRED_SECTIONS = [
 ]
 
 SKIP_NAMES = {"README.md", "TEMPLATE.md"}
-SKIP_DIRS = {".backup"}
+SKIP_DIRS = {".backup", "design"}
 
 DOC_ROOT = pathlib.Path(__file__).resolve().parent.parent / "doc"
 
@@ -51,7 +51,7 @@ def main() -> int:
         p
         for p in DOC_ROOT.rglob("*.md")
         if p.name not in SKIP_NAMES
-        and not any(part in SKIP_DIRS for part in p.parts)
+        and not any(part in SKIP_DIRS for part in p.relative_to(DOC_ROOT).parts)
     )
 
     if not md_files:
