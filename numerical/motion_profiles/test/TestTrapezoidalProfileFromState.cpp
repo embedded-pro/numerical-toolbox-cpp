@@ -147,6 +147,27 @@ TEST_F(TestTrapezoidalProfileFromState, the_position_is_continuous_across_the_ph
     EXPECT_LE(LargestPositionStep(profile), 20.0f * profile.Duration() / 2000.0f + 1e-4f);
 }
 
+TEST_F(TestTrapezoidalProfileFromState, a_reversal_brakes_at_the_deceleration_limit_then_accelerates_back)
+{
+    const TrapezoidalProfileFromState<float> profile{ 0.0f, 20.0f, 3.0f, { 30.0f, 400.0f, 60.0f } };
+    const float stopping{ 20.0f / 60.0f };
+
+    const auto turning{ profile.Sample(stopping) };
+
+    EXPECT_NEAR(profile.Sample(0.5f * stopping).acceleration, -60.0f, tolerance);
+    EXPECT_NEAR(turning.position, 20.0f * 20.0f / 120.0f, 1e-4f);
+    EXPECT_NEAR(turning.velocity, 0.0f, 1e-3f);
+    EXPECT_NEAR(profile.Sample(stopping + 1e-3f).acceleration, -400.0f, tolerance);
+}
+
+TEST_F(TestTrapezoidalProfileFromState, a_reversal_with_a_weaker_deceleration_does_not_jump)
+{
+    const TrapezoidalProfileFromState<float> profile{ 0.0f, 20.0f, 3.0f, { 30.0f, 400.0f, 60.0f } };
+
+    EXPECT_LE(LargestPositionStep(profile), 20.0f * profile.Duration() / 2000.0f + 1e-4f);
+    EXPECT_NEAR(profile.Sample(profile.Duration()).position, 3.0f, tolerance);
+}
+
 TEST_F(TestTrapezoidalProfileFromState, beyond_the_end_it_holds_the_goal_at_rest)
 {
     const TrapezoidalProfileFromState<float> profile{ 0.0f, 0.0f, -1.5f, limits };
