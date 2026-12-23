@@ -22,6 +22,10 @@ $$
 
 A start moving away from the goal, or one too fast to stop before it, therefore first decelerates through zero and cruises back: the overshoot is part of the plan, not an error.
 
+### Braking First on a Reversal
+
+If the axis moves against the cruise direction ($\sigma v_0 < 0$), its speed magnitude falls until it stops, so $d_{max}$ applies, not $a_{max}$. A braking phase at $\sigma d_{max}$, lasting $t_b = |v_0|/d_{max}$, ends at rest at $q_0 + s_{stop}$. The three phases below then plan from there, with $q_0 \leftarrow q_0 + s_{stop}$, $v_0 \leftarrow 0$ and time counted from $t_b$. Otherwise $t_b = 0$.
+
 ### Three Phases
 
 1. **Ramp** from $v_0$ to the cruise velocity $v_c = \sigma v_{max}$ at rate $a_r$. Normally $a_r = \sigma a_{max}$. If the axis already moves faster than $v_{max}$ in the cruise direction ($\sigma v_0 > v_{max}$) the ramp slows it, so $a_r = -\sigma d_{max}$. The ramp lasts $t_a = (v_c - v_0)/a_r \ge 0$.
@@ -50,7 +54,7 @@ with $t_a = \max(0, (v_p - v_0)/a_r)$, $t_d = |v_p|/d_{max}$, $t_c = 0$. A start
 
 ### Sampling
 
-With $T = t_a + t_c + t_d$ and the cruise velocity $v$ ($v_c$, or $v_p$ for a short move):
+With $T = t_a + t_c + t_d$, after any braking phase, and the cruise velocity $v$ ($v_c$, or $v_p$ for a short move):
 
 | Phase        | Interval                | Acceleration      | Velocity                  | Position                                      |
 |--------------|-------------------------|-------------------|---------------------------|-----------------------------------------------|
@@ -73,7 +77,7 @@ No loop or iteration: the cost is fixed, which suits a replan inside a control i
 
 **From rest.** $q_0 = 0$, $v_0 = 0$, $q_f = 1.5$, $v_{max} = 20$, $a_{max} = d_{max} = 400$. $s_{stop} = 0$, so $\sigma = +1$. $t_a = 20/400 = 0.05$, $t_d = 0.05$, $\Delta_{min} = 0.5 + 0.5 = 1$, $t_c = 0.5/20 = 0.025$, $T = 0.125$ — the rest-to-rest trapezoid.
 
-**Moving away.** Same goal, $v_0 = -10$. $s_{stop} = -0.125$, $\Delta - s_{stop} > 0$, so $\sigma = +1$. $t_a = 30/400 = 0.075$, covering $-0.75 + 1.125 = 0.375$; the deceleration covers $0.5$; $t_c = (1.5 - 0.875)/20 = 0.03125$; $T = 0.15625$.
+**Moving away.** Same goal, $v_0 = -10$. $s_{stop} = -0.125$, $\Delta - s_{stop} > 0$, so $\sigma = +1$ and the axis brakes first: $t_b = 10/400 = 0.025$, ending at $-0.125$. From there $\Delta = 1.625$, $t_a = t_d = 0.05$, $\Delta_{min} = 1$, $t_c = 0.625/20 = 0.03125$; $T = 0.13125$ and the whole move lasts $0.15625$.
 
 **Overshoot.** $q_f = 0.2$, $v_0 = 20$, $d_{max} = 400$. $s_{stop} = 0.5 > 0.2$, so $\sigma = -1$: the axis decelerates through zero, cruises back and settles on $0.2$ from above.
 

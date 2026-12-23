@@ -25,7 +25,7 @@ namespace motion_profiles
         static_assert(std::is_floating_point_v<T>, "TrapezoidalProfileFromState supports floating-point types only");
 
     public:
-        TrapezoidalProfileFromState(T q0, T v0, T qf, const AsymmetricMotionLimits<T>& limits);
+        TrapezoidalProfileFromState(T startPosition, T startVelocity, T qf, const AsymmetricMotionLimits<T>& limits);
 
         OPTIMIZE_FOR_SPEED TrajectoryState<T> Sample(T t) const;
         T Duration() const;
@@ -33,6 +33,9 @@ namespace motion_profiles
     private:
         void PlanShortMove(T distance, T aMax, T dMax);
 
+        T brakeStart;
+        T brakeVelocity;
+        T tBrake{};
         T q0;
         T v0;
         T qf;
@@ -46,20 +49,31 @@ namespace motion_profiles
     };
 
     template<typename T>
-    TrapezoidalProfileFromState<T>::TrapezoidalProfileFromState(T q0, T v0, T qf, const AsymmetricMotionLimits<T>& limits)
-        : q0{ q0 }
-        , v0{ v0 }
+    TrapezoidalProfileFromState<T>::TrapezoidalProfileFromState(T startPosition, T startVelocity, T qf, const AsymmetricMotionLimits<T>& limits)
+        : brakeStart{ startPosition }
+        , brakeVelocity{ startVelocity }
+        , q0{ startPosition }
+        , v0{ startVelocity }
         , qf{ qf }
     {
         really_assert(limits.vMax > T{});
         really_assert(limits.aMax > T{});
         really_assert(limits.dMax > T{});
 
-        const T distance{ qf - q0 };
+        T distance{ qf - q0 };
         const T stoppingDistance{ v0 * math::Abs(v0) / (T{ 2 } * limits.dMax) };
         direction = distance - stoppingDistance >= T{} ? T{ 1 } : T{ -1 };
         deceleration = direction * limits.dMax;
         cruise = direction * limits.vMax;
+
+        if (direction * v0 < T{})
+        {
+            tBrake = math::Abs(v0) / limits.dMax;
+            q0 += stoppingDistance;
+            v0 = T{};
+            distance = qf - q0;
+        }
+
         ramp = direction * v0 > limits.vMax ? -deceleration : direction * limits.aMax;
 
         tRamp = (cruise - v0) / ramp;
@@ -87,9 +101,13 @@ namespace motion_profiles
     OPTIMIZE_FOR_SPEED TrajectoryState<T> TrapezoidalProfileFromState<T>::Sample(T t) const
     {
         t = std::max(t, T{});
-        if (t >= tf)
+        if (t >= Duration())
             return { qf, T{}, T{}, T{} };
 
+        if (t < tBrake)
+            return { brakeStart + brakeVelocity * t + T{ 0.5 } * deceleration * t * t, brakeVelocity + deceleration * t, deceleration, T{} };
+
+        t -= tBrake;
         if (t < tRamp)
             return { q0 + v0 * t + T{ 0.5 } * ramp * t * t, v0 + ramp * t, ramp, T{} };
 
@@ -103,7 +121,7 @@ namespace motion_profiles
     template<typename T>
     T TrapezoidalProfileFromState<T>::Duration() const
     {
-        return tf;
+        return tBrake + tf;
     }
 
 #ifdef NUMERICAL_TOOLBOX_COVERAGE_BUILD
