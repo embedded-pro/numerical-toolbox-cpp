@@ -101,13 +101,13 @@ namespace motion_profiles
     OPTIMIZE_FOR_SPEED TrajectoryState<T> TrapezoidalProfileFromState<T>::Sample(T t) const
     {
         t = std::max(t, T{});
+        if (t >= Duration())
+            return { qf, T{}, T{}, T{} };
+
         if (t < tBrake)
             return { brakeStart + brakeVelocity * t + T{ 0.5 } * deceleration * t * t, brakeVelocity + deceleration * t, deceleration, T{} };
 
         t -= tBrake;
-        if (t >= tf)
-            return { qf, T{}, T{}, T{} };
-
         if (t < tRamp)
             return { q0 + v0 * t + T{ 0.5 } * ramp * t * t, v0 + ramp * t, ramp, T{} };
 

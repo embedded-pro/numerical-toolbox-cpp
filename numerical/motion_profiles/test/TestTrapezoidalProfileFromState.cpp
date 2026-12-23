@@ -168,6 +168,16 @@ TEST_F(TestTrapezoidalProfileFromState, a_reversal_with_a_weaker_deceleration_do
     EXPECT_NEAR(profile.Sample(profile.Duration()).position, 3.0f, tolerance);
 }
 
+TEST_F(TestTrapezoidalProfileFromState, a_reversal_ends_without_acceleration)
+{
+    for (int i = 1; i <= 200; ++i)
+    {
+        const TrapezoidalProfileFromState<float> profile{ 0.4f, 0.1f * static_cast<float>(i), -1.0f, limits };
+
+        EXPECT_NEAR(profile.Sample(profile.Duration()).acceleration, 0.0f, tolerance) << "start velocity " << 0.1f * static_cast<float>(i);
+    }
+}
+
 TEST_F(TestTrapezoidalProfileFromState, beyond_the_end_it_holds_the_goal_at_rest)
 {
     const TrapezoidalProfileFromState<float> profile{ 0.0f, 0.0f, -1.5f, limits };
