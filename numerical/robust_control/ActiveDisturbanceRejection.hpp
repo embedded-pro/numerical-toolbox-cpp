@@ -1,5 +1,5 @@
 // Copyright (c) 2024 Numerical Toolbox Contributors
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-numerical-toolbox-cpp-NonCommercial
 
 #pragma once
 

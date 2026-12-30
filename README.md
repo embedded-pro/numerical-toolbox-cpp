@@ -183,5 +183,5 @@ Contributions, issues, and feature requests are welcome. Please check the contri
 
 ## License
 
-[Specify your license here - e.g., MIT, Apache 2.0]
+numerical-toolbox-cpp Non-Commercial License: commercial use needs written permission from the owner. See [LICENSE](LICENSE).
 
