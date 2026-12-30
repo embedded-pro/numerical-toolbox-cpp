@@ -1,4 +1,4 @@
-// Copyright (c) 2025 numerical-toolbox contributors. SPDX-License-Identifier: MIT
+// Copyright (c) 2025 numerical-toolbox contributors. SPDX-License-Identifier: LicenseRef-numerical-toolbox-cpp-NonCommercial
 #include "numerical/filters/passive/Fir.hpp"
 #include "numerical/math/RecursiveBuffer.hpp"
 #include "numerical/math/Tolerance.hpp"

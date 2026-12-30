@@ -1,5 +1,5 @@
 // Copyright 2025 Numerical Toolbox Contributors
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-numerical-toolbox-cpp-NonCommercial
 #include "numerical/math/ConsistencyMetrics.hpp"
 
 namespace math

@@ -1,5 +1,5 @@
 // Copyright 2024 Numerical Toolbox Contributors
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-numerical-toolbox-cpp-NonCommercial
 
 #include "numerical/math/QNumber.hpp"
 #include "numerical/math/Tolerance.hpp"
